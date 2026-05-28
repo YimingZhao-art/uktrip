@@ -1332,6 +1332,15 @@ function closeSheet() {
 // Patch selectDay to also drive mobile UI
 const _selectDay = selectDay;
 selectDay = function(di) {
+  const sheet = document.getElementById('m-sheet');
+  const isOpen = sheet.classList.contains('open');
+
+  // Toggle: tap same day while sheet is open → close it
+  if (di !== -1 && di === activeDay && isOpen) {
+    sheet.classList.remove('open');
+    return;
+  }
+
   _selectDay(di);
 
   // Mobile tabs
@@ -1346,7 +1355,6 @@ selectDay = function(di) {
   if (activeMTab) styleMTab(activeMTab, di === -1 ? '#C9A84C' : DAYS[di].color);
 
   // Mobile sheet
-  const sheet = document.getElementById('m-sheet');
   if (di === -1) {
     sheet.classList.remove('open');
   } else {
