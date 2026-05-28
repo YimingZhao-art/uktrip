@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>UK Trip · June 2026</title>
 <!-- fonts loaded from system or Google Fonts if online -->
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -784,6 +784,90 @@ body{font-family:'Crimson Pro',Georgia,'Times New Roman',serif;background:#F5F2E
 .leaflet-control-zoom a:hover{background:var(--bg)!important;color:var(--accent)!important}
 .leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:#9E9080!important;font-size:10px}
 .leaflet-control-attribution a{color:#7B5EA7!important}
+
+/* ── MOBILE ── */
+.m-top,.m-bar,.m-sheet{display:none}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .map-area{height:100dvh;height:100vh}
+
+  .m-top{
+    display:block;position:fixed;top:12px;left:12px;z-index:1200;pointer-events:none;
+  }
+  .m-top-card{
+    display:inline-block;background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:7px 14px;border-radius:20px;
+    box-shadow:0 2px 14px rgba(0,0,0,0.13);
+  }
+  .m-top-title{
+    font-family:'Playfair Display',Georgia,serif;font-size:14px;
+    color:var(--ink);line-height:1.2;
+  }
+  .m-top-title em{font-style:italic;color:var(--accent)}
+  .m-top-sub{
+    font-family:'Josefin Sans','Trebuchet MS',Arial,sans-serif;
+    font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;
+  }
+
+  .m-bar{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:1200;
+    background:rgba(255,255,255,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--border);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .m-bar::-webkit-scrollbar{display:none}
+
+  .m-tab{
+    flex-shrink:0;border:1.5px solid var(--border);background:transparent;
+    color:var(--muted);padding:7px 13px;border-radius:20px;
+    font-family:'Josefin Sans','Trebuchet MS',Arial,sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;
+    transition:all .15s;-webkit-tap-highlight-color:transparent;
+  }
+  .m-tab .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+  .m-sheet{
+    display:flex;flex-direction:column;
+    position:fixed;left:0;right:0;bottom:0;z-index:1100;
+    background:#fff;border-radius:20px 20px 0 0;
+    box-shadow:0 -4px 30px rgba(0,0,0,0.13);
+    max-height:58vh;
+    transform:translateY(100%);
+    transition:transform .32s cubic-bezier(0.32,0.72,0,1);
+    padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  }
+  .m-sheet.open{transform:translateY(0)}
+
+  .m-handle-wrap{
+    padding:10px 0 4px;display:flex;justify-content:center;
+    flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .m-handle{width:38px;height:4px;background:var(--dim);border-radius:2px}
+
+  .m-sheet-head{
+    padding:2px 18px 10px;flex-shrink:0;border-bottom:1px solid var(--border);
+  }
+  .m-sheet-date{
+    font-family:'Josefin Sans','Trebuchet MS',Arial,sans-serif;
+    font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;
+  }
+  .m-sheet-title{
+    font-family:'Playfair Display',Georgia,serif;font-size:19px;color:var(--ink);
+  }
+
+  .m-sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+  .m-sheet-body .spots{padding:4px 18px 8px}
+  .m-sheet-body .spot-row{padding:8px 0}
+  .m-sheet-body .sname{font-size:15px}
+  .m-sheet-body .szh{font-size:12px}
+  .m-sheet-body .snum{width:24px;height:24px;font-size:10px}
+
+  .leaflet-control-zoom{bottom:calc(72px + env(safe-area-inset-bottom) + 8px)!important;right:12px!important}
+}
 </style>
 </head>
 <body>
@@ -807,6 +891,27 @@ body{font-family:'Crimson Pro',Georgia,'Times New Roman',serif;background:#F5F2E
 
 <div class="map-area">
   <div id="map"></div>
+</div>
+
+<!-- Mobile UI -->
+<div class="m-top">
+  <div class="m-top-card">
+    <div class="m-top-title">United <em>Kingdom</em></div>
+    <div class="m-top-sub">June 2026 · 9 Days</div>
+  </div>
+</div>
+
+<div id="m-bar" class="m-bar">
+  <button class="m-tab" id="m-tab-all" onclick="selectDay(-1)">All</button>
+</div>
+
+<div id="m-sheet" class="m-sheet">
+  <div class="m-handle-wrap" onclick="closeSheet()"><div class="m-handle"></div></div>
+  <div class="m-sheet-head">
+    <div id="m-sheet-date" class="m-sheet-date"></div>
+    <div id="m-sheet-title" class="m-sheet-title"></div>
+  </div>
+  <div id="m-sheet-body" class="m-sheet-body"></div>
 </div>
 
 <script>
@@ -1167,9 +1272,94 @@ function flyTo(di, si) {
   setTimeout(() => markerGrid[di][si].openPopup(), 1100);
 }
 
+function buildMobile() {
+  const bar = document.getElementById('m-bar');
+  DAYS.forEach((day, di) => {
+    const btn = document.createElement('button');
+    btn.className = 'm-tab';
+    btn.id = `m-tab-${di}`;
+    btn.innerHTML = `<span class="dot" style="background:${day.color}"></span>D${di+1}`;
+    btn.onclick = () => selectDay(di);
+    bar.appendChild(btn);
+  });
+}
+
+function styleMTab(el, color) {
+  el.style.background = color;
+  el.style.borderColor = color;
+  el.style.color = '#fff';
+}
+
+function updateMobileSheet(di) {
+  const day = DAYS[di];
+  document.getElementById('m-sheet-date').textContent = day.date;
+  const titleEl = document.getElementById('m-sheet-title');
+  titleEl.textContent = day.label;
+  titleEl.style.color = day.color;
+
+  const body = document.getElementById('m-sheet-body');
+  body.innerHTML = '';
+  const cont = document.createElement('div');
+  cont.className = 'spots';
+
+  let lastOpt = null;
+  day.spots.forEach((spot, si) => {
+    if (spot.opt && spot.opt !== lastOpt) {
+      lastOpt = spot.opt;
+      const oh = document.createElement('div');
+      oh.className = 'opt-hdr';
+      oh.textContent = spot.opt === '✈' ? '✈  Evening' : spot.opt;
+      cont.appendChild(oh);
+    }
+    const row = document.createElement('div');
+    row.className = 'spot-row';
+    row.onclick = () => flyTo(di, si);
+    row.innerHTML = `
+      <div class="snum" style="background:${spot.color||day.color}">${si+1}</div>
+      <div>
+        <div class="sname">${spot.name}</div>
+        ${spot.zh ? `<div class="szh">${spot.zh}</div>` : ''}
+      </div>`;
+    cont.appendChild(row);
+  });
+  body.appendChild(cont);
+}
+
+function closeSheet() {
+  document.getElementById('m-sheet').classList.remove('open');
+}
+
+// Patch selectDay to also drive mobile UI
+const _selectDay = selectDay;
+selectDay = function(di) {
+  _selectDay(di);
+
+  // Mobile tabs
+  document.querySelectorAll('.m-tab').forEach(t => {
+    t.style.background = '';
+    t.style.borderColor = '';
+    t.style.color = '';
+  });
+  const activeMTab = di === -1
+    ? document.getElementById('m-tab-all')
+    : document.getElementById(`m-tab-${di}`);
+  if (activeMTab) styleMTab(activeMTab, di === -1 ? '#C9A84C' : DAYS[di].color);
+
+  // Mobile sheet
+  const sheet = document.getElementById('m-sheet');
+  if (di === -1) {
+    sheet.classList.remove('open');
+  } else {
+    updateMobileSheet(di);
+    sheet.classList.add('open');
+  }
+};
+
 // Boot
 buildSidebar();
+buildMobile();
 styleTab(document.getElementById('tab-all'), '#C9A84C');
+styleMTab(document.getElementById('m-tab-all'), '#C9A84C');
 fitMap(-1);
 </script>
 </body>
